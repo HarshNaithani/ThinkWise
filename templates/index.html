@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The AI Learning Companion — Teach, Don't Tell</title>
+  <style>
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eef2f7;
+      --bg-code: #0f172a;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+      --border-strong: #94a3b8;
+      --border-subtle: #cbd5e1;
+      --accent-primary: #1d4ed8;
+      --accent-primary-hover: #1e40af;
+      --accent-secondary: #0f766e;
+      --accent-warning-bg: #fef3c7;
+      --accent-warning-border: #b45309;
+      --accent-warning-text: #78350f;
+      --accent-success-bg: #dcfce7;
+      --accent-success-border: #15803d;
+      --accent-success-text: #14532d;
+      --accent-info-bg: #dbeafe;
+      --accent-info-border: #1d4ed8;
+      --accent-info-text: #1e3a8a;
+      --focus-ring: #2563eb;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.55;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--accent-primary);
+      color: #ffffff;
+      padding: 0.6rem 1rem;
+      z-index: 1000;
+      font-weight: 600;
+    }
+
+    .skip-link:focus {
+      left: 1rem;
+      top: 1rem;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    header.app-header {
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 1rem 1.5rem;
+      border-bottom: 3px solid #1d4ed8;
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .app-subtitle {
+      margin: 0.15rem 0 0;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .header-tag {
+      display: inline-block;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    main.workspace {
+      max-width: 1320px;
+      margin: 1.25rem auto;
+      padding: 0 1.25rem 2rem;
+      display: grid;
+      grid-template-columns: minmax(320px, 5fr) minmax(360px, 7fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 940px) {
+      main.workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.25rem;
+    }
+
+    .panel-heading {
+      margin: 0 0 0.75rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .pinned-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    /* Pinned Practice Problem */
+    .problem-card {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .problem-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+      align-items: center;
+    }
+
+    .target-pill {
+      background: #1d4ed8;
+      color: #ffffff;
+      font-weight: 700;
+      padding: 0.3rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    .array-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 0.45rem;
+    }
+
+    .array-grid {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 0.35rem;
+      margin-bottom: 0.9rem;
+    }
+
+    @media (max-width: 520px) {
+      .array-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    .array-cell {
+      background: #ffffff;
+      border: 1.5px solid #334155;
+      border-radius: 6px;
+      text-align: center;
+      padding: 0.35rem 0.2rem;
+    }
+
+    .array-cell .cell-val {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .array-cell .cell-idx {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-subtle);
+      margin-top: 0.2rem;
+      padding-top: 0.15rem;
+    }
+
+    .req-title {
+      margin: 0 0 0.4rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .req-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .req-list li {
+      margin-bottom: 0.25rem;
+    }
+
+    /* Collapsible Concept Card */
+    .concept-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.7rem 0.95rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .concept-toggle:hover {
+      background: #1e293b;
+    }
+
+    .concept-body {
+      border: 1.5px solid var(--border-subtle);
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      padding: 0.95rem;
+      background: #ffffff;
+    }
+
+    .concept-body[hidden] {
+      display: none;
+    }
+
+    .objective-box {
+      background: var(--accent-info-bg);
+      border-left: 4px solid var(--accent-info-border);
+      color: var(--accent-info-text);
+      padding: 0.65rem 0.8rem;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      margin-bottom: 0.75rem;
+      font-weight: 500;
+    }
+
+    .rules-list {
+      margin: 0;
+      padding-left: 1.2rem;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .rules-list li {
+      margin-bottom: 0.35rem;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 0.1rem 0.3rem;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+
+    /* Right Panel: Tutoring Arena */
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1.5px solid var(--border-subtle);
+      margin-bottom: 0.9rem;
+    }
+
+    .badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      border: 1.5px solid var(--text-primary);
+      background: #f8fafc;
+      color: var(--text-primary);
+    }
+
+    .status-badge.hint-badge {
+      border-color: #1d4ed8;
+      background: #eff6ff;
+      color: #1e3a8a;
+    }
+
+    .status-badge.clarify-badge {
+      border-color: #0f766e;
+      background: #f0fdfa;
+      color: #115e59;
+    }
+
+    .chat-log {
+      height: 320px;
+      overflow-y: auto;
+      background: #f8fafc;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .chat-empty {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin: auto;
+      text-align: center;
+      max-width: 44ch;
+    }
+
+    .msg {
+      max-width: 90%;
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.93rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg-role {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+    }
+
+    .msg.learner {
+      align-self: flex-end;
+      background: #1d4ed8;
+      color: #ffffff;
+      border: 1px solid #1e40af;
+    }
+
+    .msg.learner .msg-role {
+      color: #dbeafe;
+    }
+
+    .msg.tutor {
+      align-self: flex-start;
+      background: #ffffff;
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .msg.tutor .msg-role {
+      color: #334155;
+    }
+
+    .msg.tutor.fallback {
+      border-color: var(--accent-warning-border);
+      background: #fffbeb;
+    }
+
+    /* Form & Controls */
+    .composer-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 0.35rem;
+      color: var(--text-primary);
+    }
+
+    .composer-help {
+      margin: 0 0 0.5rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    textarea#learner-input {
+      width: 100%;
+      min-height: 110px;
+      padding: 0.75rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      background: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      resize: vertical;
+    }
+
+    textarea#learner-input:disabled {
+      background: #e2e8f0;
+      color: #475569;
+      cursor: not-allowed;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 0.75rem;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.93rem;
+      font-weight: 700;
+      padding: 0.65rem 1.1rem;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-primary-hover);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #0f172a;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .btn-reset {
+      background: #0f766e;
+      color: #ffffff;
+    }
+
+    .btn-reset:hover:not(:disabled) {
+      background: #115e59;
+    }
+
+    /* End-of-Run Cards */
+    .result-card {
+      margin-top: 1rem;
+      border-radius: 8px;
+      padding: 1rem;
+      border: 2px solid var(--border-strong);
+      background: #f8fafc;
+    }
+
+    .result-card[hidden] {
+      display: none;
+    }
+
+    .solution-card {
+      border-color: #1d4ed8;
+      background: #eff6ff;
+    }
+
+    .solution-card h3,
+    .summary-card h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1rem;
+    }
+
+    .solution-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+
+    .solution-list li {
+      margin-bottom: 0.25rem;
+    }
+
+    .summary-card {
+      border-color: #0f172a;
+      background: #ffffff;
+    }
+
+    .summary-label-pill {
+      display: inline-block;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 0.6rem;
+    }
+
+    .label-demonstrated {
+      background: var(--accent-success-bg);
+      color: var(--accent-success-text);
+      border: 1.5px solid var(--accent-success-border);
+    }
+
+    .label-developing {
+      background: var(--accent-info-bg);
+      color: var(--accent-info-text);
+      border: 1.5px solid var(--accent-info-border);
+    }
+
+    .label-getting-started {
+      background: var(--accent-warning-bg);
+      color: var(--accent-warning-text);
+      border: 1.5px solid var(--accent-warning-border);
+    }
+
+    .summary-text {
+      margin: 0 0 0.6rem;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .next-step-box {
+      background: var(--bg-subtle);
+      border-left: 4px solid #0f766e;
+      padding: 0.65rem 0.8rem;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.85rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#tutor-panel">Skip to tutoring workspace</a>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div>
+        <h1 class="app-title">The AI Learning Companion — Teach, Don't Tell</h1>
+        <p class="app-subtitle">Socratic Binary Search Tutor &bull; Grounded in Concept Card Rules</p>
+      </div>
+      <span class="header-tag">PromptWars Edition</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT PANEL: Pinned Practice Problem + Collapsible Concept Card -->
+    <section class="panel" aria-labelledby="problem-heading">
+      <h2 id="problem-heading" class="panel-heading">
+        <span>Practice Problem</span>
+        <span class="pinned-badge">Pinned</span>
+      </h2>
+
+      <div class="problem-card">
+        <div class="problem-meta">
+          <span class="target-pill">Target Element: {{ practice_problem.target }}</span>
+          <span style="font-size: 0.88rem; color: var(--text-secondary); font-weight: 600;">
+            0-based indexing &bull; n = {{ practice_problem.array | length }}
+          </span>
+        </div>
+
+        <div class="array-label" id="sorted-array-label">Sorted Array:</div>
+        <div class="array-grid" role="list" aria-labelledby="sorted-array-label">
+          {% for val in practice_problem.array %}
+          <div class="array-cell" role="listitem" aria-label="Index {{ loop.index0 }}, value {{ val }}">
+            <span class="cell-val">{{ val }}</span>
+            <span class="cell-idx">idx {{ loop.index0 }}</span>
+          </div>
+          {% endfor %}
+        </div>
+
+        <p class="req-title">Your explanation must include all 5 parts:</p>
+        <ol class="req-list">
+          <li>Initial <code>low</code> and <code>high</code></li>
+          <li><code>mid</code> and <code>array[mid]</code> in every iteration</li>
+          <li>How <code>low</code> or <code>high</code> changes after each comparison</li>
+          <li>Final index where target <code>31</code> is found</li>
+          <li>Number of middle elements inspected</li>
+        </ol>
+      </div>
+
+      <div>
+        <button
+          id="concept-toggle"
+          class="concept-toggle"
+          type="button"
+          aria-expanded="true"
+          aria-controls="concept-card-body"
+        >
+          <span>{{ concept_card.title }}</span>
+          <span id="concept-toggle-icon" aria-hidden="true">&#9662;</span>
+        </button>
+        <div id="concept-card-body" class="concept-body">
+          <div class="objective-box">
+            <strong>Learning Objective:</strong> {{ concept_card.learning_objective }}
+          </div>
+          <p class="req-title">Algorithm Rules (Ascending Sorted Array, 0-based indexing):</p>
+          <ol class="rules-list">
+            <li>Initialise <code>low = 0</code> and <code>high = n - 1</code>.</li>
+            <li>Calculate <code>mid = floor((low + high) / 2)</code>.</li>
+            <li>Compare <code>array[mid]</code> with <code>target</code>:
+              <ul>
+                <li><code>array[mid] == target</code>: Found at <code>mid</code>.</li>
+                <li><code>array[mid] &lt; target</code>: Search right half (<code>low = mid + 1</code>).</li>
+                <li><code>array[mid] &gt; target</code>: Search left half (<code>high = mid - 1</code>).</li>
+              </ul>
+            </li>
+            <li>Repeat while <code>low &lt;= high</code>. If <code>low &gt; high</code>, target is absent. Time: <code>O(log n)</code>, Space: <code>O(1)</code>.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: Tutoring Interaction, Turn/Hint Badges & End-of-Run Summary -->
+    <section id="tutor-panel" class="panel" aria-labelledby="tutor-heading">
+      <div class="status-bar">
+        <h2 id="tutor-heading" class="panel-heading" style="margin: 0;">Tutoring Session</h2>
+        <div class="badge-group" aria-live="polite">
+          <span id="turn-badge" class="status-badge">
+            Turn: {{ initial_state.turn_count }} / {{ initial_state.max_turns }}
+          </span>
+          <span id="hint-badge" class="status-badge hint-badge">
+            Hints Used: {{ initial_state.hint_count }} / {{ initial_state.max_hints }}
+          </span>
+          <span id="clarify-badge" class="status-badge clarify-badge" hidden>
+            Clarification Used (Max Hints: 1)
+          </span>
+        </div>
+      </div>
+
+      <div
+        id="chat-log"
+        class="chat-log"
+        role="log"
+        aria-live="polite"
+        aria-label="Conversation history with the AI tutor"
+      >
+        <p id="chat-empty" class="chat-empty">
+          Explain your step-by-step Binary Search trace for target <strong>31</strong> in the box below.
+          You have up to <strong>3 turns</strong> and up to <strong>2 progressive hints</strong>.
+        </p>
+      </div>
+
+      <form id="attempt-form" novalidate>
+        <label for="learner-input" class="composer-label">
+          Your Binary Search Explanation
+        </label>
+        <p id="composer-help" class="composer-help">
+          Include initial <code>low</code>/<code>high</code>, each <code>mid</code> &amp; <code>array[mid]</code>, boundary updates, final index, and middle elements inspected.
+        </p>
+        <textarea
+          id="learner-input"
+          name="message"
+          aria-describedby="composer-help"
+          placeholder="Example: Start with low = 0 and high = 8. Iteration 1: mid = 4, array[4] = 23..."
+        ></textarea>
+
+        <div class="action-row">
+          <button id="submit-btn" type="submit" class="btn btn-primary">
+            Submit Attempt
+          </button>
+          <button id="show-solution-btn" type="button" class="btn btn-secondary">
+            Show Solution
+          </button>
+          <span id="loading-status" class="sr-only" aria-live="assertive"></span>
+        </div>
+      </form>
+
+      <!-- Worked Reference Solution Card -->
+      <section id="solution-card" class="result-card solution-card" aria-labelledby="solution-heading" hidden>
+        <h3 id="solution-heading">Worked Reference Solution</h3>
+        <ul id="solution-steps" class="solution-list"></ul>
+      </section>
+
+      <!-- End-of-Run Understanding Summary Card -->
+      <section id="summary-card" class="result-card summary-card" aria-labelledby="summary-heading" hidden>
+        <h3 id="summary-heading">Understanding Summary</h3>
+        <div>
+          <span id="summary-label-pill" class="summary-label-pill"></span>
+        </div>
+        <p id="summary-explanation" class="summary-text"></p>
+        <div id="summary-next-step" class="next-step-box"></div>
+        <button id="reset-btn" type="button" class="btn btn-reset">
+          Start New Run
+        </button>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const turnBadge = document.getElementById("turn-badge");
+      const hintBadge = document.getElementById("hint-badge");
+      const clarifyBadge = document.getElementById("clarify-badge");
+      const chatLog = document.getElementById("chat-log");
+      const chatEmpty = document.getElementById("chat-empty");
+      const form = document.getElementById("attempt-form");
+      const textarea = document.getElementById("learner-input");
+      const submitBtn = document.getElementById("submit-btn");
+      const showSolutionBtn = document.getElementById("show-solution-btn");
+      const loadingStatus = document.getElementById("loading-status");
+      const solutionCard = document.getElementById("solution-card");
+      const solutionSteps = document.getElementById("solution-steps");
+      const summaryCard = document.getElementById("summary-card");
+      const summaryLabelPill = document.getElementById("summary-label-pill");
+      const summaryExplanation = document.getElementById("summary-explanation");
+      const summaryNextStep = document.getElementById("summary-next-step");
+      const resetBtn = document.getElementById("reset-btn");
+
+      const conceptToggle = document.getElementById("concept-toggle");
+      const conceptBody = document.getElementById("concept-card-body");
+      const conceptIcon = document.getElementById("concept-toggle-icon");
+
+      let isBusy = false;
+
+      conceptToggle.addEventListener("click", function () {
+        const expanded = conceptToggle.getAttribute("aria-expanded") === "true";
+        conceptToggle.setAttribute("aria-expanded", String(!expanded));
+        conceptBody.hidden = expanded;
+        conceptIcon.innerHTML = expanded ? "&#9656;" : "&#9662;";
+      });
+
+      function appendMessage(role, text, isFallback) {
+        if (chatEmpty) {
+          chatEmpty.hidden = true;
+        }
+        const wrapper = document.createElement("div");
+        wrapper.className = "msg " + (role === "learner" ? "learner" : "tutor");
+        if (role === "tutor" && isFallback) {
+          wrapper.classList.add("fallback");
+        }
+
+        const roleLabel = document.createElement("span");
+        roleLabel.className = "msg-role";
+        roleLabel.textContent = role === "learner" ? "Learner" : "AI Tutor";
+
+        const body = document.createElement("div");
+        body.textContent = text;
+
+        wrapper.appendChild(roleLabel);
+        wrapper.appendChild(body);
+        chatLog.appendChild(wrapper);
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }
+
+      function setLabelPillStyle(labelText) {
+        summaryLabelPill.className = "summary-label-pill";
+        if (labelText === "Demonstrated Understanding") {
+          summaryLabelPill.classList.add("label-demonstrated");
+        } else if (labelText === "Developing") {
+          summaryLabelPill.classList.add("label-developing");
+        } else {
+          summaryLabelPill.classList.add("label-getting-started");
+        }
+        summaryLabelPill.textContent = labelText;
+      }
+
+      function applyState(state) {
+        turnBadge.textContent = "Turn: " + state.turn_count + " / " + state.max_turns;
+        hintBadge.textContent = "Hints Used: " + state.hint_count + " / " + state.max_hints;
+        clarifyBadge.hidden = !state.clarification_used;
+
+        const locked = Boolean(state.completed) || state.turn_count >= state.max_turns;
+        textarea.disabled = locked || isBusy;
+        submitBtn.disabled = locked || isBusy;
+        showSolutionBtn.disabled = locked || isBusy;
+
+        if (state.worked_solution) {
+          solutionSteps.innerHTML = "";
+          const initLi = document.createElement("li");
+          initLi.textContent = "Initial: " + state.worked_solution.initial;
+          solutionSteps.appendChild(initLi);
+
+          state.worked_solution.steps.forEach(function (stepText) {
+            const li = document.createElement("li");
+            li.textContent = stepText;
+            solutionSteps.appendChild(li);
+          });
+          solutionCard.hidden = false;
+        } else {
+          solutionCard.hidden = true;
+          solutionSteps.innerHTML = "";
+        }
+
+        if (state.completed && state.understanding_summary) {
+          setLabelPillStyle(state.understanding_summary.label);
+          summaryExplanation.textContent = state.understanding_summary.explanation;
+          summaryNextStep.textContent = state.understanding_summary.next_step;
+          summaryCard.hidden = false;
+        } else {
+          summaryCard.hidden = true;
+        }
+      }
+
+      function setBusy(busy) {
+        isBusy = busy;
+        loadingStatus.textContent = busy ? "Evaluating your response..." : "";
+        submitBtn.textContent = busy ? "Evaluating..." : "Submit Attempt";
+      }
+
+      async function sendTurn(action) {
+        if (isBusy) return;
+        const message = action === "show_solution" ? "" : textarea.value;
+
+        setBusy(true);
+        textarea.disabled = true;
+        submitBtn.disabled = true;
+        showSolutionBtn.disabled = true;
+
+        if (action === "show_solution") {
+          appendMessage("learner", "[Requested Worked Solution]", false);
+        } else {
+          appendMessage("learner", message.trim() || "[Empty submission]", false);
+        }
+
+        try {
+          const response = await fetch("/api/turn", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: action, message: message })
+          });
+          const data = await response.json();
+          if (data.reply) {
+            appendMessage("tutor", data.reply, Boolean(data.fallback_mode));
+          }
+          if (action === "submit") {
+            textarea.value = "";
+          }
+          setBusy(false);
+          applyState(data);
+        } catch (err) {
+          setBusy(false);
+          appendMessage("tutor", "Network error while contacting the tutor. Please retry.", true);
+          textarea.disabled = false;
+          submitBtn.disabled = false;
+          showSolutionBtn.disabled = false;
+        }
+      }
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        sendTurn("submit");
+      });
+
+      textarea.addEventListener("keydown", function (event) {
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+          event.preventDefault();
+          if (!submitBtn.disabled) {
+            sendTurn("submit");
+          }
+        }
+      });
+
+      showSolutionBtn.addEventListener("click", function () {
+        sendTurn("show_solution");
+      });
+
+      resetBtn.addEventListener("click", async function () {
+        if (isBusy) return;
+        setBusy(true);
+        try {
+          const response = await fetch("/api/reset", { method: "POST" });
+          const data = await response.json();
+          chatLog.innerHTML = "";
+          chatLog.appendChild(chatEmpty);
+          chatEmpty.hidden = false;
+          textarea.value = "";
+          setBusy(false);
+          applyState(data);
+          textarea.focus();
+        } catch (err) {
+          setBusy(false);
+        }
+      });
+
+      // Hydrate any active session state on page load
+      fetch("/api/state")
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (Array.isArray(data.history) && data.history.length > 0) {
+            data.history.forEach(function (item) {
+              const isFb = typeof item.text === "string" && item.text.indexOf("[Fallback Mode") !== -1;
+              appendMessage(item.role, item.text, isFb);
+            });
+          }
+          applyState(data);
+        })
+        .catch(function () {});
+    })();
+  </script>
+</body>
+</html>

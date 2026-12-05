@@ -1,0 +1,20 @@
+# Environments & Secrets
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# Python cache & artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS & Editor
+.DS_Store
+*.swp
+.vscode/
+.idea/
